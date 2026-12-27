@@ -1,0 +1,22 @@
+# Android CRM hands over the signed APK in the branch "upload"; the release is created here.
+name: Publish
+
+on:
+  push:
+    branches: [upload]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          name=$(jq -r .version_name version.json)
+          gh release create "v$name" spec-crm.apk version.json --title "SPEC CRM $name" --notes-file notes.txt --target main --latest
+      - if: always()
+        run: git push origin --delete upload
